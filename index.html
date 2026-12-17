@@ -109,7 +109,7 @@ div.now{display:flex;gap:14px;align-items:baseline;height:2.9rem;overflow:hidden
 #tabs button{font-weight:700}
 body.basic .solo-only{display:none!important}
 body:not(.basic) .basic-only{display:none!important}
-#noteBig{font-size:clamp(1.05rem,5.4vw,1.5rem);font-weight:800;margin:6px 0;height:2.3rem;line-height:2.3rem;white-space:nowrap;overflow:hidden}
+#noteBig{font-size:clamp(.95rem,4.8vw,1.4rem);font-weight:800;margin:6px 0;height:2.3rem;line-height:2.3rem;white-space:nowrap;overflow:hidden}
 #noteNext{color:var(--sub);font-size:.85rem;height:2.9em;line-height:1.45;overflow-y:auto}
 #todayList{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 #todayList button.done{border-color:var(--other);color:var(--other)}
@@ -162,7 +162,7 @@ details.card[open] summary{margin-bottom:8px}
 .keyPick{display:flex;gap:8px;align-items:center;margin-top:10px}
 .pentaPick{margin-top:10px}
 .pentaPick .seg button{padding:8px 4px;font-size:.88rem}
-#pentaGuide,#pentaGuideB{margin-top:6px;height:2.9em;line-height:1.45;overflow-y:auto}
+#pentaGuide,#pentaGuideB{margin-top:6px;height:4.4em;line-height:1.45;overflow-y:auto}
 .keyPick select{flex:1;min-width:0;max-width:300px}
 .course.rec{border-color:var(--accent);background:#4cc9ff14}
 .course .badge{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:999px;font-size:.72rem;font-weight:800;padding:1px 8px;margin-left:8px;vertical-align:2px}
@@ -174,8 +174,14 @@ details.lessonBox{margin-top:10px;border:1px solid var(--line);border-radius:12p
 details.lessonBox>summary{padding:12px 0;font-weight:700;cursor:pointer}
 details.lessonBox[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
 details.lessonBox>*:last-child{margin-bottom:12px}
+.stepGuide{margin-top:0;margin-bottom:10px;background:#4cc9ff0d}
+.stepGuide ol{margin:6px 0 6px 1.3em;padding:0;line-height:1.6}
+#drills button{white-space:normal;line-height:1.3;padding:8px 6px}
+#drills small{display:block;font-weight:400;font-size:.75rem;opacity:.85}
+#drillHelp{margin-top:6px;min-height:2.9em;line-height:1.45}
 #viewSw button{padding:8px 4px;font-size:.88rem}
 #viewGuide{margin-top:6px;min-height:1.45em}
+.dot.sroot{border-color:#fff}
 .dot.sroot::after{content:"";position:absolute;bottom:-6px;left:50%;width:16px;height:3px;margin-left:-8px;background:#fff;border-radius:2px}
 body.playing .dot.tone:not(.play){animation:glow 1.4s ease-in-out infinite}
 @keyframes glow{50%{filter:brightness(1.4);transform:scale(1.12)}}
@@ -215,6 +221,11 @@ body.playing .dot.tone:not(.play){animation:glow 1.4s ease-in-out infinite}
   </div>
 
   <section class="card" data-p="stroke">
+    <details class="lessonBox stepGuide" data-guide="stroke"><summary>💡 Step 1 ストロークのやり方</summary>
+      <div><b>ゴール：</b>4つのコードを、止まらずに弾けるようになる。</div>
+      <ol><li>①押さえ方：コードの形を覚える</li><li>②ストローク：右手のリズムを覚える</li><li>③チェンジ：コードを切りかえて弾く</li></ol>
+      <div class="sub">目安：テンポ60で、コードを切りかえても止まらず1周できたらOK。</div>
+    </details>
     <div id="strokeHelp" class="sub"></div>
     <div id="chordChips" style="margin-top:8px"></div>
     <div id="moreChord" class="row" style="margin-top:8px">
@@ -247,21 +258,20 @@ body.playing .dot.tone:not(.play){animation:glow 1.4s ease-in-out infinite}
 
   <section class="card" data-p="basic">
     <h2>今日の基礎練習</h2>
+    <details class="lessonBox stepGuide" data-guide="basic"><summary>💡 Step 2 ソロ基礎のやり方</summary>
+      <div><b>ゴール：</b>ペンタの5音と、ソロで「止まる音」を覚える。</div>
+      <ol><li>「A 指ならし」で、5音を上り下りする</li><li>「B 着地音」で、コードの音だけを弾く</li><li>「採点する」で、弾けたか確認する</li></ol>
+      <div class="sub">目安：Aを、テンポ60で止まらず1周できたらOK。</div>
+    </details>
     <div class="sub">下の「コード進行」で選んだコードを、1つずつ練習します。</div>
     <label class="sub keyPick">キー（曲の高さ）<select class="transpose" aria-label="キーを変える"></select></label>
-    <div class="pentaPick">
-      <div class="seg" id="pentaSwB" role="group" aria-label="基礎のスケールの種類">
-        <button data-bpenta="auto">おまかせ</button>
-        <button data-bpenta="major">メジャーペンタ</button>
-        <button data-bpenta="minor">マイナーペンタ</button>
-      </div>
-      <div id="pentaGuideB" class="sub"></div>
-    </div>
+    <div class="pentaPick"><div id="pentaGuideB" class="sub"></div></div>
     <div id="todayList"></div>
     <div class="seg" id="drills">
-      <button data-drill="scale">A. 5音を上がって下りる</button>
-      <button data-drill="tones">B. コードの音だけ弾く</button>
+      <button data-drill="scale">A 指ならし<small>5音の上り下り</small></button>
+      <button data-drill="tones">B 着地音<small>コードの音だけ</small></button>
     </div>
+    <div class="sub" id="drillHelp"></div>
     <div class="row" style="margin-top:8px">
       <button id="demo">お手本の音</button>
       <span class="sub">慣れたら OFF にして、自分の音だけで。</span>
@@ -269,16 +279,23 @@ body.playing .dot.tone:not(.play){animation:glow 1.4s ease-in-out infinite}
   </section>
 
   <section class="card" data-p="solo">
+    <details class="lessonBox stepGuide" data-guide="solo"><summary>💡 Step 3 ラビン先生のソロのやり方</summary>
+      <div><b>ゴール：</b>ラビン先生のお手本を、一緒に弾く。</div>
+      <ol><li>「お手本とレッスン」を開いて、①聴く</li><li>②まねして弾く（先生→自分の順）</li><li>③一緒に弾く</li></ol>
+      <div class="sub">目安：「一緒に弾く」を、止まらず1周できたらOK。</div>
+    </details>
     <div class="teacher"><div class="face"><img class="rabin" alt="ラビン先生" src="data:image/jpeg;base64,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"></div><div style="flex:1;min-width:0"><h2 style="margin:0">ラビン先生 <span class="sub" id="soloDate"></span></h2><div id="teacherSays"></div></div></div>
     <label class="sub keyPick">キー（曲の高さ）<select class="transpose" aria-label="キーを変える"></select></label>
-    <div class="pentaPick solo-only">
-      <div class="seg" id="pentaSw" role="group" aria-label="スケールの種類">
-        <button data-penta="auto">おまかせ</button>
-        <button data-penta="major">メジャーペンタ</button>
-        <button data-penta="minor">マイナーペンタ</button>
+    <details class="lessonBox solo-only" id="advBox"><summary>⚙ くわしい設定（スケールの種類） <span class="sub" id="pentaNow"></span></summary>
+      <div class="pentaPick" style="margin-top:0">
+        <div class="seg" id="pentaSw" role="group" aria-label="スケールの種類">
+          <button data-penta="auto">おまかせ</button>
+          <button data-penta="major">メジャーペンタ</button>
+          <button data-penta="minor">マイナーペンタ</button>
+        </div>
+        <div id="pentaGuide" class="sub"></div>
       </div>
-      <div id="pentaGuide" class="sub"></div>
-    </div>
+    </details>
     <details class="lessonBox" id="lessonBox"><summary>🎼 お手本とレッスン <span class="sub" id="lessonNow"></span></summary>
     <div id="teacherTip" class="sub" style="margin-bottom:8px"></div>
     <div class="row seg" id="levels">
@@ -2437,8 +2454,10 @@ function scaleFor(key, chord, bluesColor, pentaType){
     if (bluesColor === 'major') type = 'major';
     else if (bluesColor === 'mix') type = chord.root === key.tonic ? 'major' : 'minor';
   }
+  // メジャーキーのマイナーペンタ＝主音+9（Cなら Am）、マイナーキーのメジャーペンタ＝主音+3（Amなら C）。同じ5音なので外れない
+  const root = key.mode !== 'blues' && type !== key.mode ? mod(key.tonic + (key.mode === 'major' ? 9 : 3)) : key.tonic;
   const steps = type === 'major' ? MAJOR_PENTA : MINOR_PENTA;
-  return { type, root:key.tonic, pcs:steps.map(i => mod(key.tonic + i)) };
+  return { type, root, pcs:steps.map(i => mod(root + i)) };
 }
 /* ポジションの基準になる「マイナー側の主音」 */
 const boxRoot = scale => scale.type === 'major' ? mod(scale.root + 9) : scale.root;
@@ -2475,9 +2494,12 @@ function analyze(pc, chord, scale){
 }
 /* 基礎練習：コードごとのペンタ（マイナーコードはマイナー、それ以外はメジャー） */
 function chordPenta(chord, pick){
-  const type = pick === 'major' || pick === 'minor' ? pick : isMinorQ(chord.q) ? 'minor' : 'major';
+  const own = isMinorQ(chord.q) ? 'minor' : 'major';
+  const type = pick === 'major' || pick === 'minor' ? pick : own;
+  // コードと違う種類を選んだら平行調（同じ5音）。7（ドミナント）だけは主音のマイナーペンタ（ブルース）
+  const root = type === own || chord.q === '7' ? chord.root : mod(chord.root + (own === 'major' ? 9 : 3));
   const steps = type === 'major' ? MAJOR_PENTA : MINOR_PENTA;
-  return { type, root:chord.root, pcs:steps.map(i => mod(chord.root + i)) };
+  return { type, root, pcs:steps.map(i => mod(root + i)) };
 }
 /* 低い音から順に並べた、ポジション内の音（同じ高さは1つだけ） */
 function boxNotes(chord, position, pick){
@@ -2512,12 +2534,14 @@ const state = Object.assign({
   parts:{drums:true,bass:true,chords:true}, guide:false, variant:0,
   tab:'basic', drill:'scale', basicBpm:60, demo:true, lesson:'together', strokeStep:'shape', strokeChord:'Em', pattern:0, changeEvery:2, strokeBpm:60
 }, load('gst.settings', {}));
+state.basicPenta = 'auto'; // 基礎は自動のみ（以前の設定が残っていても戻す）
 const records = load('gst.records', {});
 const persist = () => save('gst.settings', state);
 
 let selectedBar = 0, barNow = 0, playing = false, phrase = [];
 let echoTurn = false, basicAt = 0, basicRun = null, basicIdx = 0, page = 'home';
 const basics = load('gst.basics', {});
+const guides = load('gst.guides', {});
 const isBasic = () => page !== 'stroke' && state.tab === 'basic';
 const curBpm = () => page === 'stroke' ? state.strokeBpm : isBasic() ? state.basicBpm : state.bpm;
 
@@ -2986,7 +3010,7 @@ function basicChord(){
   return list[basicAt];
 }
 const plainName = ch => chordName(ch, { tonic:ch.root, mode:isMinorQ(ch.q) ? 'minor' : 'major' });
-const noteKey = ch => ({ tonic:ch.root, mode:chordPenta(ch, state.basicPenta).type });
+const noteKey = ch => { const sc = chordPenta(ch, state.basicPenta); return { tonic:sc.root, mode:sc.type }; };
 function drillNotes(){
   const ch = basicChord();
   let up = boxNotes(ch, state.position, state.basicPenta);
@@ -3006,7 +3030,8 @@ function scheduleBasic(step, t){
   visualQueue.push({ t, basic:i });
 }
 function describe(n){
-  return `${STRING_NAME[n.s]} ${n.f}フレット（${noteName(n.midi, noteKey(basicChord()))}）`;
+  const role = state.drill === 'tones' && n.isTone ? '・' + ({ R:'土台', 3:'3度', 5:'5度', 7:'7度' }[n.degree] || n.degree) : '';
+  return `${STRING_NAME[n.s]} ${n.f}フレット（${noteName(n.midi, noteKey(basicChord()))}${role}）`;
 }
 function showBasicNote(i){
   const seq = basicRun ? basicRun.seq : drillNotes();
@@ -3033,10 +3058,14 @@ function renderBasic(){
     cellEls[s][f-1].classList.toggle('box', f >= lo && f <= hi);
   }
   renderBasicPentaGuide(scale.type);
-  const penta = noteName(ch.root, key) + (scale.type === 'major' ? 'メジャー' : 'マイナー') + 'ペンタ';
+  $('drillHelp').textContent = state.drill === 'tones'
+    ? 'ソロで「止まる音」を覚える練習。Aに慣れたらここへ。1コードずつ、A→Bの順で。'
+    : '指の動きとポジションを覚える練習。まずはここから。';
+
+  const penta = noteName(scale.root, key) + (scale.type === 'major' ? 'メジャー' : 'マイナー') + 'ペンタ';
   $('scaleName').textContent = `${penta}トニック・ポジション${state.position + 1}`;
   $('scaleTones').textContent = '使う5音：' + scale.pcs.map(p => `${noteName(p, key)}（${(useFlat(key) ? DOREMI_FLAT : DOREMI)[p]}）`).join(' ');
-  $('basicWhy').innerHTML = `<b>${plainName(ch)}</b>では<b>${penta}</b>（${scale.pcs.map(p => noteName(p, key)).join(' ')}）を使います。<br>色つきの音で止まると、きれいに響きます。`;
+  $('basicWhy').innerHTML = `<b>${plainName(ch)}</b>では<b>${penta}</b>（${scale.pcs.map(p => noteName(p, key)).join(' ')}）を使います。` + (scale.root !== ch.root && ch.q !== '7' ? `<br>${plainName(ch)}と同じ仲間の5音（平行調）なので、外れません。` : '') + '<br>色つきの音で止まると、きれいに響きます。';
 
   const done = basics[dayKey()] || [];
   const list = todayChords();
@@ -3278,11 +3307,20 @@ const PENTA_GUIDE = {
   minor:'ロックやブルース向き。力強く、少し切ない響きになります。'
 };
 function renderPentaGuide(){
-  const t = scaleOf(barNow).type, auto = state.pentaType === 'auto';
-  $('pentaGuide').innerHTML = (auto ? `いまは<b>${t === 'major' ? 'メジャー' : 'マイナー'}ペンタ</b>（曲に合わせて自動）。` : '') + PENTA_GUIDE[t];
+  const key = currentKey(), sc = scaleOf(barNow), t = sc.type, auto = state.pentaType === 'auto';
+  const same = key.mode !== 'blues' && sc.root !== key.tonic; // キーの平行調（同じ5音）
+  const keyName = noteName(key.tonic, key) + (key.mode === 'minor' ? 'm' : '');
+  const text = same
+    ? `${keyName}と同じ5音で、押さえる形も同じ。<b>${noteName(sc.root, key)}</b>を家にして弾くと、${t === 'minor' ? '少し切ない' : '明るい'}響きになります。`
+    : PENTA_GUIDE[t];
+  $('pentaGuide').innerHTML = (auto ? `いまは<b>${t === 'major' ? 'メジャー' : 'マイナー'}ペンタ</b>（曲に合わせて自動）。` : '') + text;
+  $('pentaNow').textContent = '（いま：' + (auto ? 'おまかせ' : t === 'major' ? 'メジャー' : 'マイナー') + '）';
 }
 function renderBasicPentaGuide(type){
-  $('pentaGuideB').innerHTML = (state.basicPenta === 'auto' ? `いまは<b>${type === 'major' ? 'メジャー' : 'マイナー'}ペンタ</b>（コードに合わせて自動）。` : '') + PENTA_GUIDE[type];
+  $('pentaGuideB').innerHTML = `いまは<b>${type === 'major' ? 'メジャー' : 'マイナー'}ペンタ</b>。コードに合わせて自動で選びます。<br>メジャーもマイナーも、押さえる形は同じ。主音がちがうだけです。`;
+}
+function renderBasicPentaGuideOld(type){
+  $('pentaGuideB').innerHTML = (state.basicPenta === 'auto' ? `いまは<b>${type === 'major' ? 'メジャー' : 'マイナー'}ペンタ</b>（コードに合わせて自動）。` : '') + PENTA_GUIDE[type] + (state.basicPenta !== 'auto' ? '<br>コードに合わせて、同じ仲間の5音（平行調）で弾きます。' : '');
 }
 function renderSoloScale(){
   const key = currentKey(), scale = scaleOf(barNow);
@@ -3303,8 +3341,11 @@ function renderNow(){
   const rel = boxRoot(scale);
   const majorRoot = mod(rel + 3);
   const keyLabel = noteName(key.tonic, key) + { major:'', minor:'m', blues:'（ブルース）' }[key.mode];
-  $('scaleInfo').innerHTML = `キー：<b>${keyLabel}</b>／使う5音：<b>${scale.pcs.map(p => noteName(p, key)).join(' ')}</b>（下線が主音）<br>` +
-    `${noteName(majorRoot, key)}メジャーペンタと${noteName(rel, key)}マイナーペンタは同じ5音。主音がちがうだけで、雰囲気が変わります。`;
+  const DEG = scale.type === 'major' ? ['主音','2','3','5','6'] : ['主音','♭3','4','5','♭7'];
+  const penta = noteName(scale.root, key) + (scale.type === 'major' ? 'メジャー' : 'マイナー') + 'ペンタ';
+  $('scaleInfo').innerHTML = `キー：<b>${keyLabel}</b>／<b>${penta}</b><br>` +
+    scale.pcs.map((p, i) => `<b>${noteName(p, key)}</b>（${DEG[i]}）`).join(' ') + '<br>' +
+    `${noteName(majorRoot, key)}メジャーペンタと${noteName(rel, key)}マイナーペンタは同じ5音。音は同じでも、どれを「家（主音）」にするかで雰囲気が変わります。`;
   document.querySelectorAll('.bar').forEach((el, i) => {
     el.classList.toggle('playing', playing && i === barNow);
     el.classList.toggle('sel', !playing && i === selectedBar);
@@ -3381,7 +3422,6 @@ function refresh(){
   $('position').disabled = !isBasic() && state.view === 'all';
   $('viewGuide').textContent = { one:`ポジション${state.position + 1}だけを表示。まずはここから。`, two:'となりのポジションもつなげて表示。高いフレットへ動く練習に。', all:'指板ぜんぶを表示。どこに音があるか、全体をつかむ練習に。' }[state.view];
   $('lessonNow').textContent = '（いま：' + ({ watch:'聴く', echo:'まねして弾く', together:'一緒に弾く', backing:'伴奏だけ' }[state.lesson]) + '）';
-  mark('[data-bpenta]', 'bpenta', state.basicPenta);
   $('position').value = state.position;
   $('position').style.display = '';
   $('preset').value = state.preset;
@@ -3656,6 +3696,11 @@ function renderStats(){
 /* ===== 初期化 ===== */
 function init(){
   buildFretboard();
+  // 「やり方」の枠：はじめは開く。閉じたら、次からは閉じたまま
+  document.querySelectorAll('details.stepGuide').forEach(d => {
+    d.open = !guides[d.dataset.guide];
+    d.addEventListener('toggle', () => { guides[d.dataset.guide] = d.open ? 0 : 1; save('gst.guides', guides); });
+  });
   $('preset').innerHTML = PRESETS.map(p => `<option value="${p.id}">${p.name}</option>`).join('') + '<option value="custom" disabled>自分で作った進行</option>';
   const keys = [['preset','プリセットのキー'],['auto','自動で判定']];
   for (const [m] of [['major'],['minor'],['blues']])
@@ -3748,7 +3793,6 @@ function init(){
   });
   on('[data-penta]', d => { state.pentaType = d.penta; refresh(); });
   on('[data-view]', d => { stop(); state.view = d.view; refresh(); scrollToBox(); });
-  on('[data-bpenta]', d => { stop(); state.basicPenta = d.bpenta; refresh(); });
   $('regen').addEventListener('click', () => { state.variant++; refresh(); });
   document.addEventListener('keydown', e => {
     if (e.code === 'Space' && (page === 'basic' || page === 'solo' || page === 'stroke') && !['SELECT','INPUT','BUTTON'].includes(e.target.tagName)){ e.preventDefault(); playing ? stop() : start(); }
