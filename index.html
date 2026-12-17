@@ -162,7 +162,7 @@ details.card[open] summary{margin-bottom:8px}
 .keyPick{display:flex;gap:8px;align-items:center;margin-top:10px}
 .pentaPick{margin-top:10px}
 .pentaPick .seg button{padding:8px 4px;font-size:.88rem}
-#pentaGuide{margin-top:6px;height:2.9em;line-height:1.45;overflow-y:auto}
+#pentaGuide,#pentaGuideB{margin-top:6px;height:2.9em;line-height:1.45;overflow-y:auto}
 .keyPick select{flex:1;min-width:0;max-width:300px}
 </style>
 </head>
@@ -232,6 +232,14 @@ details.card[open] summary{margin-bottom:8px}
     <h2>今日の基礎練習</h2>
     <div class="sub">下の「コード進行」で選んだコードを、1つずつ練習します。</div>
     <label class="sub keyPick">キー（曲の高さ）<select class="transpose" aria-label="キーを変える"></select></label>
+    <div class="pentaPick">
+      <div class="seg" id="pentaSwB" role="group" aria-label="基礎のスケールの種類">
+        <button data-bpenta="auto">おまかせ</button>
+        <button data-bpenta="major">メジャーペンタ</button>
+        <button data-bpenta="minor">マイナーペンタ</button>
+      </div>
+      <div id="pentaGuideB" class="sub"></div>
+    </div>
     <div id="todayList"></div>
     <div class="seg" id="drills">
       <button data-drill="scale">A. 5音を上がって下りる</button>
@@ -2429,14 +2437,14 @@ function analyze(pc, chord, scale){
   };
 }
 /* 基礎練習：コードごとのペンタ（マイナーコードはマイナー、それ以外はメジャー） */
-function chordPenta(chord){
-  const type = isMinorQ(chord.q) ? 'minor' : 'major';
+function chordPenta(chord, pick){
+  const type = pick === 'major' || pick === 'minor' ? pick : isMinorQ(chord.q) ? 'minor' : 'major';
   const steps = type === 'major' ? MAJOR_PENTA : MINOR_PENTA;
   return { type, root:chord.root, pcs:steps.map(i => mod(chord.root + i)) };
 }
 /* 低い音から順に並べた、ポジション内の音（同じ高さは1つだけ） */
-function boxNotes(chord, position){
-  const scale = chordPenta(chord), [lo, hi] = boxRange(scale, position), found = new Map();
+function boxNotes(chord, position, pick){
+  const scale = chordPenta(chord, pick), [lo, hi] = boxRange(scale, position), found = new Map();
   for (let s = 5; s >= 0; s--) for (let f = lo; f <= hi; f++){
     const midi = midiAt(s, f), a = analyze(mod(midi), chord, scale);
     if ((a.inScale || a.isTone) && !found.has(midi)) found.set(midi, { s, f, midi, finger:Math.min(4, f - lo + 1), ...a });
@@ -2463,7 +2471,7 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const state = Object.assign({
   mode:'acoustic', level:1, position:0, beat:'8', bpm:80, countIn:true,
-  chords:PRESETS[1].chords.map(x => ({...x})), preset:'pop', keyChoice:'preset', bluesColor:'minor', pentaType:'auto',
+  chords:PRESETS[1].chords.map(x => ({...x})), preset:'pop', keyChoice:'preset', bluesColor:'minor', pentaType:'auto', basicPenta:'auto',
   parts:{drums:true,bass:true,chords:true}, guide:false, variant:0,
   tab:'basic', drill:'scale', basicBpm:60, demo:true, lesson:'together', strokeStep:'shape', strokeChord:'Em', pattern:0, changeEvery:2, strokeBpm:60
 }, load('gst.settings', {}));
@@ -2929,6 +2937,7 @@ function renderScores(){
 }
 
 /* ===== 基礎練習：コード別ペンタ ===== */
+const DOREMI_FLAT = ['ド','レ♭','レ','ミ♭','ミ','ファ','ソ♭','ソ','ラ♭','ラ','シ♭','シ'];
 const DOREMI = ['ド','ド♯','レ','レ♯','ミ','ファ','ファ♯','ソ','ソ♯','ラ','ラ♯','シ'];
 const STRING_NAME = ['1弦','2弦','3弦','4弦','5弦','6弦'];
 const FINGER = ['','人差し指','中指','薬指','小指'];
@@ -2940,11 +2949,12 @@ function basicChord(){
   return list[basicAt];
 }
 const plainName = ch => chordName(ch, { tonic:ch.root, mode:isMinorQ(ch.q) ? 'minor' : 'major' });
-const noteKey = ch => ({ tonic:ch.root, mode:isMinorQ(ch.q) ? 'minor' : 'major' });
+const noteKey = ch => ({ tonic:ch.root, mode:chordPenta(ch, state.basicPenta).type });
 function drillNotes(){
   const ch = basicChord();
-  let up = boxNotes(ch, state.position);
-  if (state.drill === 'tones') up = up.filter(n => n.isTone);
+  let up = boxNotes(ch, state.position, state.basicPenta);
+  // 「5音」の練習は、選んだペンタの5音だけ。「コードの音だけ」は、ペンタの外のコード音も入れる
+  up = state.drill === 'tones' ? up.filter(n => n.isTone) : up.filter(n => n.inScale);
   return up.concat(up.slice(1, -1).reverse()); // 上がって下りて、くり返し
 }
 function scheduleBasic(step, t){
@@ -2970,7 +2980,7 @@ function showBasicNote(i){
   cellDots[next.s][next.f - 1].classList.add('next');
 }
 function renderBasic(){
-  const ch = basicChord(), scale = chordPenta(ch), key = noteKey(ch);
+  const ch = basicChord(), scale = chordPenta(ch, state.basicPenta), key = noteKey(ch);
   const [lo, hi] = boxRange(scale, state.position);
   const inDrill = new Set(drillNotes().map(n => n.s + ':' + n.f));
   for (let s = 0; s < 6; s++) for (let f = 1; f <= FRETS; f++){
@@ -2985,10 +2995,11 @@ function renderBasic(){
     dot.innerHTML = `${noteName(midiAt(s, f), key)}<small>${a.isTone ? a.degree : ''}</small>`;
     cellEls[s][f-1].classList.toggle('box', f >= lo && f <= hi);
   }
+  renderBasicPentaGuide(scale.type);
   const penta = noteName(ch.root, key) + (scale.type === 'major' ? 'メジャー' : 'マイナー') + 'ペンタ';
   $('scaleName').textContent = `${penta}トニック・ポジション${state.position + 1}`;
-  $('scaleTones').textContent = '使う5音：' + scale.pcs.map(p => `${noteName(p, key)}（${DOREMI[p]}）`).join(' ');
-  $('basicWhy').innerHTML = `<b>${plainName(ch)}</b>のコードには<b>${penta}</b>（${scale.pcs.map(p => noteName(p, key)).join(' ')}）。<br>色つきはコードと同じ音なので、そこで止まるときれいに響きます。`;
+  $('scaleTones').textContent = '使う5音：' + scale.pcs.map(p => `${noteName(p, key)}（${(useFlat(key) ? DOREMI_FLAT : DOREMI)[p]}）`).join(' ');
+  $('basicWhy').innerHTML = `<b>${plainName(ch)}</b>のコードで使うのは<b>${penta}</b>（${scale.pcs.map(p => noteName(p, key)).join(' ')}）。<br>色つきはコードと同じ音なので、そこで止まるときれいに響きます。`;
 
   const done = basics[dayKey()] || [];
   const list = todayChords();
@@ -3230,6 +3241,9 @@ function renderPentaGuide(){
   const t = scaleOf(barNow).type, auto = state.pentaType === 'auto';
   $('pentaGuide').innerHTML = (auto ? `いまは<b>${t === 'major' ? 'メジャー' : 'マイナー'}ペンタ</b>（曲に合わせて自動）。` : '') + PENTA_GUIDE[t];
 }
+function renderBasicPentaGuide(type){
+  $('pentaGuideB').innerHTML = (state.basicPenta === 'auto' ? `いまは<b>${type === 'major' ? 'メジャー' : 'マイナー'}ペンタ</b>（コードに合わせて自動）。` : '') + PENTA_GUIDE[type];
+}
 function renderSoloScale(){
   const key = currentKey(), scale = scaleOf(barNow);
   $('soloScale').textContent = noteName(scale.root, key) + (scale.type === 'major' ? 'メジャー' : 'マイナー') + 'ペンタトニック';
@@ -3323,6 +3337,7 @@ function refresh(){
   document.querySelectorAll('[data-part]').forEach(b => b.classList.toggle('on', state.parts[b.dataset.part]));
   mark('[data-lesson]', 'lesson', state.lesson);
   mark('[data-penta]', 'penta', state.pentaType);
+  mark('[data-bpenta]', 'bpenta', state.basicPenta);
   $('position').value = state.position;
   $('position').style.display = '';
   $('preset').value = state.preset;
@@ -3337,7 +3352,7 @@ function refresh(){
   persist();
 }
 function scrollToBox(){
-  const [lo] = boxRange(isBasic() ? chordPenta(basicChord()) : scaleOf(barNow), state.position);
+  const [lo] = boxRange(isBasic() ? chordPenta(basicChord(), state.basicPenta) : scaleOf(barNow), state.position);
   const sc = $('fbScroll');
   sc.scrollLeft = Math.max(0, cellEls[0][lo-1].offsetLeft - 40);
 }
@@ -3685,6 +3700,7 @@ function init(){
     start().then(() => $('boardCard').scrollIntoView({ behavior:'smooth', block:'start' }));
   });
   on('[data-penta]', d => { state.pentaType = d.penta; refresh(); });
+  on('[data-bpenta]', d => { stop(); state.basicPenta = d.bpenta; refresh(); });
   $('regen').addEventListener('click', () => { state.variant++; refresh(); });
   document.addEventListener('keydown', e => {
     if (e.code === 'Space' && (page === 'basic' || page === 'solo' || page === 'stroke') && !['SELECT','INPUT','BUTTON'].includes(e.target.tagName)){ e.preventDefault(); playing ? stop() : start(); }
